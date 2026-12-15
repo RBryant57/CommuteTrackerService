@@ -44,7 +44,7 @@ namespace CommuteTrackerService.Controllers
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutRoute(int id, Route route)
+        public async Task<IActionResult> PutRoute(int id, [FromBody] Route route)
         {
             if (id != route.Id)
             {
@@ -88,7 +88,6 @@ namespace CommuteTrackerService.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<Route>> DeleteRoute(int id)
         {
-            return NotFound();
             var route = await _context.Routes.FindAsync(id);
             if (route == null)
             {

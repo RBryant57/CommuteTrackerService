@@ -32,7 +32,7 @@ namespace CommuteTrackerService.Data
             if (!optionsBuilder.IsConfigured)
             {
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see http://go.microsoft.com/fwlink/?LinkId=723263.
-                optionsBuilder.UseSqlServer("Server=tcp:commutetracker.database.windows.net,1433;Initial Catalog=General;Persist Security Info=False;User ID=rwb;Password=zMfMBD4^#qPILNWM;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;");
+                optionsBuilder.UseSqlServer("Server=.\\development;Database=General;Trusted_Connection=True;MultipleActiveResultSets=true");
             }
         }
 
@@ -66,7 +66,7 @@ namespace CommuteTrackerService.Data
 
                 entity.HasOne(d => d.DestinationNavigation)
                     .WithMany(p => p.Commutes)
-                    .HasForeignKey(d => d.Destination)
+                    .HasForeignKey(d => d.DestinationId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_Commute_Destination");
             });
@@ -81,31 +81,31 @@ namespace CommuteTrackerService.Data
 
                 entity.HasOne(d => d.CommuteNavigation)
                     .WithMany(p => p.CommuteLegs)
-                    .HasForeignKey(d => d.Commute)
+                    .HasForeignKey(d => d.CommuteId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_CommuteLeg_Commute");
 
                 entity.HasOne(d => d.DelayNavigation)
                     .WithMany(p => p.CommuteLegs)
-                    .HasForeignKey(d => d.Delay)
+                    .HasForeignKey(d => d.DelayReasonId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_CommuteLeg_Delay");
 
                 entity.HasOne(d => d.DestinationNavigation)
                     .WithMany(p => p.CommuteLegs)
-                    .HasForeignKey(d => d.Destination)
+                    .HasForeignKey(d => d.DestinationId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_CommuteLeg_Destination");
 
                 entity.HasOne(d => d.FareClassNavigation)
                     .WithMany(p => p.CommuteLegs)
-                    .HasForeignKey(d => d.FareClass)
+                    .HasForeignKey(d => d.FareClassId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_CommuteLeg_FareClass");
 
                 entity.HasOne(d => d.RouteNavigation)
                     .WithMany(p => p.CommuteLegs)
-                    .HasForeignKey(d => d.Route)
+                    .HasForeignKey(d => d.RouteId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_CommuteLeg_Route");
             });
@@ -150,10 +150,10 @@ namespace CommuteTrackerService.Data
             {
                 entity.ToTable("DelayReason");
 
-                entity.HasIndex(e => e.Description, "UQ__DelayReason_Description")
+                entity.HasIndex(e => e.Name, "UQ__DelayReason_Name")
                     .IsUnique();
 
-                entity.Property(e => e.Description)
+                entity.Property(e => e.Name)
                     .IsRequired()
                     .HasMaxLength(255);
             });

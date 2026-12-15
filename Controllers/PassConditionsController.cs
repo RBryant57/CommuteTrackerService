@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -52,6 +53,9 @@ namespace CommuteTrackerService.Controllers
                 return BadRequest();
             }
 
+            var invalid = await ValidateDelayReasonAsync(passCondition);
+            if (invalid != null) return invalid;
+
             _context.Entry(passCondition).State = EntityState.Modified;
 
             try
@@ -79,6 +83,9 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<PassCondition>> PostPassCondition(PassCondition passCondition)
         {
+            var invalid = await ValidateDelayReasonAsync(passCondition);
+            if (invalid != null) return invalid;
+
             _context.PassConditions.Add(passCondition);
             await _context.SaveChangesAsync();
 
@@ -105,6 +112,27 @@ namespace CommuteTrackerService.Controllers
         private bool PassConditionExists(int id)
         {
             return _context.PassConditions.Any(e => e.Id == id);
+        }
+
+        // When the pass took longer than usual, a delay reason of "None" is not acceptable.
+        // Returns null when valid, or a 400 validation response when not.
+        private async Task<ActionResult> ValidateDelayReasonAsync(PassCondition passCondition)
+        {
+            if (passCondition.Minutes <= passCondition.UsualMinutes)
+                return null;
+
+            var reason = await _context.DelayReasons.FindAsync(passCondition.DelayReasonId);
+
+            if (reason == null ||
+                string.Equals(reason.Name?.Trim(), "None", StringComparison.OrdinalIgnoreCase))
+            {
+                ModelState.AddModelError(
+                    nameof(PassCondition.DelayReasonId),
+                    "A delay reason other than 'None' is required when Minutes exceeds Usual Minutes.");
+                return ValidationProblem(ModelState);
+            }
+
+            return null;
         }
     }
 }

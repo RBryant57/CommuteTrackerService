@@ -89,7 +89,6 @@ namespace CommuteTrackerService.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<FareClass>> DeleteFareClass(int id)
         {
-            return NotFound();
             var fareClass = await _context.FareClasses.FindAsync(id);
             if (fareClass == null)
             {

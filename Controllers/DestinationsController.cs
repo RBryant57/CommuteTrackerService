@@ -89,7 +89,6 @@ namespace CommuteTrackerService.Controllers
         [HttpDelete("{id}")]
         public async Task<ActionResult<Destination>> DeleteDestination(int id)
         {
-            return NotFound();
             var destination = await _context.Destinations.FindAsync(id);
             if (destination == null)
             {

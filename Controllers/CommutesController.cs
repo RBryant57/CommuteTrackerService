@@ -44,46 +44,46 @@ namespace CommuteTrackerService.Controllers
         // PUT: api/Commutes/5
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutCommute(int id, Commute commute)
-        {
-            if (id != commute.Id)
-            {
-                return BadRequest();
-            }
+        // [HttpPut("{id}")]
+        // public async Task<IActionResult> PutCommute(int id, Commute commute)
+        // {
+        //     if (id != commute.Id)
+        //     {
+        //         return BadRequest();
+        //     }
 
-            _context.Entry(commute).State = EntityState.Modified;
+        //     _context.Entry(commute).State = EntityState.Modified;
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!CommuteExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+        //     try
+        //     {
+        //         await _context.SaveChangesAsync();
+        //     }
+        //     catch (DbUpdateConcurrencyException)
+        //     {
+        //         if (!CommuteExists(id))
+        //         {
+        //             return NotFound();
+        //         }
+        //         else
+        //         {
+        //             throw;
+        //         }
+        //     }
 
-            return NoContent();
-        }
+        //     return NoContent();
+        // }
 
-        // POST: api/Commutes
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for
-        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPost]
-        public async Task<ActionResult<Commute>> PostCommute(Commute commute)
-        {
-            _context.Commutes.Add(commute);
-            await _context.SaveChangesAsync();
+        // // POST: api/Commutes
+        // // To protect from overposting attacks, enable the specific properties you want to bind to, for
+        // // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
+        // [HttpPost]
+        // public async Task<ActionResult<Commute>> PostCommute(Commute commute)
+        // {
+        //     _context.Commutes.Add(commute);
+        //     await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetCommute", new { id = commute.Id }, commute);
-        }
+        //     return CreatedAtAction("GetCommute", new { id = commute.Id }, commute);
+        // }
 
         // DELETE: api/Commutes/5
         [HttpDelete("{id}")]

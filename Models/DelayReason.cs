@@ -13,7 +13,8 @@ namespace CommuteTrackerService.Models
         }
 
         public int Id { get; set; }
-        public string Description { get; set; }
+        public string Name { get; set; }
+        public string Notes { get; set; }
 
         public virtual ICollection<CommuteLeg> CommuteLegs { get; set; }
         public virtual ICollection<CommuteMultiRoute> CommuteMultiRoutes { get; set; }
