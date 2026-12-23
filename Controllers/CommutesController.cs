@@ -31,7 +31,7 @@ namespace CommuteTrackerService.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Commute>> GetCommute(int id)
         {
-            var commute = await _context.Commutes.Include(c => c.CommuteLegs).Where(c => c.Id == id).FirstAsync();
+            var commute = await _context.Commutes.Include(c => c.CommuteLegs).Where(c => c.Id == id).FirstOrDefaultAsync();
 
             if (commute == null)
             {
@@ -73,17 +73,39 @@ namespace CommuteTrackerService.Controllers
         //     return NoContent();
         // }
 
-        // // POST: api/Commutes
-        // // To protect from overposting attacks, enable the specific properties you want to bind to, for
-        // // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        // [HttpPost]
-        // public async Task<ActionResult<Commute>> PostCommute(Commute commute)
-        // {
-        //     _context.Commutes.Add(commute);
-        //     await _context.SaveChangesAsync();
+        // POST: api/Commutes
+        // Creates a commute from all of its legs in one request. The commute and its legs are saved
+        // in a single transaction, so a failure leaves nothing behind.
+        // Start time, end time, destination and notes come from the legs; delay is the sum of theirs.
+        [HttpPost]
+        public async Task<ActionResult<Commute>> PostCommute([FromBody] NewCommute request)
+        {
+            if (request?.Legs == null || request.Legs.Count == 0)
+            {
+                return BadRequest("A commute needs at least one leg.");
+            }
 
-        //     return CreatedAtAction("GetCommute", new { id = commute.Id }, commute);
-        // }
+            if (request.Legs.Any(l => l == null || l.Id != 0 || l.CommuteId.HasValue))
+            {
+                return BadRequest("Legs must be new: they cannot have an id or already belong to a commute.");
+            }
+
+            var legs = request.Legs.OrderBy(l => l.StartTime).ToList();
+            var commute = new Commute
+            {
+                StartTime = legs.First().StartTime,
+                EndTime = legs.Last().EndTime,
+                DestinationId = legs.First().DestinationId,
+                DelaySeconds = legs.Sum(l => l.DelaySeconds),
+                Notes = legs.First().Notes,
+                CommuteLegs = legs
+            };
+
+            _context.Commutes.Add(commute);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction("GetCommute", new { id = commute.Id }, commute);
+        }
 
         // DELETE: api/Commutes/5
         [HttpDelete("{id}")]

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,7 +32,7 @@ namespace CommuteTrackerService.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult<Route>> GetRoute(int id)
         {
-            var route = await _context.Routes.Include(r => r.RouteType).Where(r => r.Id == id).FirstAsync();
+            var route = await _context.Routes.Include(r => r.RouteType).Where(r => r.Id == id).FirstOrDefaultAsync();
             if (route == null)
             {
                 return NotFound();
@@ -49,6 +50,14 @@ namespace CommuteTrackerService.Controllers
             if (id != route.Id)
             {
                 return BadRequest();
+            }
+
+            if (await _context.Routes.AnyAsync(x => x.Name == route.Name && x.Id != id))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A route named '{route.Name}' already exists.");
             }
 
             _context.Entry(route).State = EntityState.Modified;
@@ -78,6 +87,14 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<Route>> PostRoute(Route route)
         {
+            if (await _context.Routes.AnyAsync(x => x.Name == route.Name))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A route named '{route.Name}' already exists.");
+            }
+
             _context.Routes.Add(route);
             await _context.SaveChangesAsync();
 
@@ -92,6 +109,19 @@ namespace CommuteTrackerService.Controllers
             if (route == null)
             {
                 return NotFound();
+            }
+
+            var inUse =
+                await _context.CommuteLegs.AnyAsync(x => x.RouteId == id) ||
+                await _context.PassConditions.AnyAsync(x => x.RouteId == id) ||
+                await _context.CommutesRoutes.AnyAsync(x => x.RouteId == id);
+
+            if (inUse)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: "This route is in use and cannot be deleted.");
             }
 
             _context.Routes.Remove(route);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,14 @@ namespace CommuteTrackerService.Controllers
                 return BadRequest();
             }
 
+            if (await _context.RouteTypes.AnyAsync(x => x.Name == routeType.Name && x.Id != id))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A route type named '{routeType.Name}' already exists.");
+            }
+
             _context.Entry(routeType).State = EntityState.Modified;
 
             try
@@ -79,6 +88,14 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<RouteType>> PostRouteType(RouteType routeType)
         {
+            if (await _context.RouteTypes.AnyAsync(x => x.Name == routeType.Name))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A route type named '{routeType.Name}' already exists.");
+            }
+
             _context.RouteTypes.Add(routeType);
             await _context.SaveChangesAsync();
 
@@ -93,6 +110,17 @@ namespace CommuteTrackerService.Controllers
             if (routeType == null)
             {
                 return NotFound();
+            }
+
+            var inUse =
+                await _context.Routes.AnyAsync(x => x.Type == id);
+
+            if (inUse)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: "This route type is in use and cannot be deleted.");
             }
 
             _context.RouteTypes.Remove(routeType);

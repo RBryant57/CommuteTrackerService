@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,14 @@ namespace CommuteTrackerService.Controllers
                 return BadRequest();
             }
 
+            if (await _context.Destinations.AnyAsync(x => x.Name == destination.Name && x.Id != id))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A destination named '{destination.Name}' already exists.");
+            }
+
             _context.Entry(destination).State = EntityState.Modified;
 
             try
@@ -79,6 +88,14 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<Destination>> PostDestination(Destination destination)
         {
+            if (await _context.Destinations.AnyAsync(x => x.Name == destination.Name))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A destination named '{destination.Name}' already exists.");
+            }
+
             _context.Destinations.Add(destination);
             await _context.SaveChangesAsync();
 
@@ -93,6 +110,19 @@ namespace CommuteTrackerService.Controllers
             if (destination == null)
             {
                 return NotFound();
+            }
+
+            var inUse =
+                await _context.Commutes.AnyAsync(x => x.DestinationId == id) ||
+                await _context.CommuteLegs.AnyAsync(x => x.DestinationId == id) ||
+                await _context.CommuteMultiRoutes.AnyAsync(x => x.Destination == id);
+
+            if (inUse)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: "This destination is in use and cannot be deleted.");
             }
 
             _context.Destinations.Remove(destination);

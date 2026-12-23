@@ -90,39 +90,7 @@ namespace CommuteTrackerService.Controllers
             return NoContent();
         }
 
-        // POST: api/CommuteLegs
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for
-        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPost]
-        public async Task<ActionResult<CommuteLeg>> PostCommuteLeg([FromBody] CommuteLeg commuteLeg, bool finalLeg)
-        {
-            _context.CommuteLegs.Add(commuteLeg);
-            await _context.SaveChangesAsync();
-
-            if(finalLeg)
-            {
-                var legs = _context.CommuteLegs.Where(l => !l.CommuteId.HasValue).OrderBy(l => l.StartTime).ToList();
-                var commute = new Commute
-                {
-                    StartTime = legs.First().StartTime,
-                    EndTime = legs.Last().EndTime,
-                    DestinationId = legs.First().DestinationId,
-                    DelaySeconds = legs.Sum(l => l.DelaySeconds),
-                    Notes = legs.First().Notes
-                };
-
-                var addedEntity = _context.Commutes.Add(commute);
-                await _context.SaveChangesAsync();
-
-                foreach(CommuteLeg leg in legs)
-                {
-                    leg.CommuteId = commute.Id;
-                    await _context.SaveChangesAsync();
-                }
-            }
-
-            return CreatedAtAction("GetCommuteLeg", new { id = commuteLeg.Id }, commuteLeg);
-        }
+        // Legs are created together with their commute: POST api/Commutes.
 
         // DELETE: api/CommuteLegs/5
         [HttpDelete("{id}")]

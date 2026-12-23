@@ -5,6 +5,8 @@ VisualStudioVersion = 17.5.002.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommuteTrackerService", "CommuteTrackerService.csproj", "{7F2600F3-CFEC-407C-850B-4CD50C396FA8}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CommuteTrackerService.Tests", "CommuteTrackerService.Tests\CommuteTrackerService.Tests.csproj", "{D1C9F07C-EC7A-47BB-AF87-3575A381607C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{7F2600F3-CFEC-407C-850B-4CD50C396FA8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7F2600F3-CFEC-407C-850B-4CD50C396FA8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7F2600F3-CFEC-407C-850B-4CD50C396FA8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1C9F07C-EC7A-47BB-AF87-3575A381607C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1C9F07C-EC7A-47BB-AF87-3575A381607C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1C9F07C-EC7A-47BB-AF87-3575A381607C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1C9F07C-EC7A-47BB-AF87-3575A381607C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

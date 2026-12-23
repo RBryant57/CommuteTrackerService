@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,14 @@ namespace CommuteTrackerService.Controllers
                 return BadRequest();
             }
 
+            if (await _context.DelayReasons.AnyAsync(x => x.Name == delayReason.Name && x.Id != id))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A delay reason named '{delayReason.Name}' already exists.");
+            }
+
             _context.Entry(delayReason).State = EntityState.Modified;
 
             try
@@ -79,6 +88,14 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<DelayReason>> PostDelayReason(DelayReason delayReason)
         {
+            if (await _context.DelayReasons.AnyAsync(x => x.Name == delayReason.Name))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A delay reason named '{delayReason.Name}' already exists.");
+            }
+
             _context.DelayReasons.Add(delayReason);
             await _context.SaveChangesAsync();
 
@@ -93,6 +110,19 @@ namespace CommuteTrackerService.Controllers
             if (delayReason == null)
             {
                 return NotFound();
+            }
+
+            var inUse =
+                await _context.CommuteLegs.AnyAsync(x => x.DelayReasonId == id) ||
+                await _context.CommuteMultiRoutes.AnyAsync(x => x.Delay == id) ||
+                await _context.PassConditions.AnyAsync(x => x.DelayReasonId == id);
+
+            if (inUse)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: "This delay reason is in use and cannot be deleted.");
             }
 
             _context.DelayReasons.Remove(delayReason);

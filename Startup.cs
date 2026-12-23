@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 using CommuteTrackerService.Data;
 
@@ -52,7 +53,10 @@ namespace CommuteTrackerService
             IApplicationBuilder app,
             IWebHostEnvironment env)
         {
-            app.UseDeveloperExceptionPage();
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
 
             // Swagger — before UseCors so it's always accessible
             app.UseSwagger();

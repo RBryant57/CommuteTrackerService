@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,6 +53,14 @@ namespace CommuteTrackerService.Controllers
                 return BadRequest();
             }
 
+            if (await _context.FareClasses.AnyAsync(x => x.Name == fareClass.Name && x.Id != id))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A fare class named '{fareClass.Name}' already exists.");
+            }
+
             _context.Entry(fareClass).State = EntityState.Modified;
 
             try
@@ -79,6 +88,14 @@ namespace CommuteTrackerService.Controllers
         [HttpPost]
         public async Task<ActionResult<FareClass>> PostFareClass(FareClass fareClass)
         {
+            if (await _context.FareClasses.AnyAsync(x => x.Name == fareClass.Name))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: $"A fare class named '{fareClass.Name}' already exists.");
+            }
+
             _context.FareClasses.Add(fareClass);
             await _context.SaveChangesAsync();
 
@@ -93,6 +110,17 @@ namespace CommuteTrackerService.Controllers
             if (fareClass == null)
             {
                 return NotFound();
+            }
+
+            var inUse =
+                await _context.CommuteLegs.AnyAsync(x => x.FareClassId == id);
+
+            if (inUse)
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "Conflict",
+                    detail: "This fare class is in use and cannot be deleted.");
             }
 
             _context.FareClasses.Remove(fareClass);
